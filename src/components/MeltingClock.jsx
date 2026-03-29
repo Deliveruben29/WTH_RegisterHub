@@ -31,9 +31,7 @@ export default function MeltingClock({ isWorking }) {
 
         // State
         let drops = [];
-        let particles = [];
         let lastSecond = new Date().getSeconds();
-        let wobble = 0;
 
         const render = () => {
             if (!ctx) return;
@@ -46,7 +44,6 @@ export default function MeltingClock({ isWorking }) {
             const millis = now.getMilliseconds();
             const smoothSec = sec + millis / 1000;
             const time = Date.now() / 1000;
-            const wobble = Math.sin(time * 2) * 2; // Gentle breathing/wobble
 
             // --- PALETTE (Classic Disney / Cel Shaded) ---
             const P = {
@@ -321,17 +318,7 @@ export default function MeltingClock({ isWorking }) {
     return (
         <canvas
             ref={canvasRef}
-            className="animate-fade-in"
-            style={{
-                position: 'fixed',
-                right: 0,
-                top: 0,
-                width: '100%',
-                maxWidth: '450px',
-                height: '100vh',
-                pointerEvents: 'none',
-                zIndex: 10
-            }}
+            className="animate-fade-in melting-clock-canvas"
         />
     );
 }

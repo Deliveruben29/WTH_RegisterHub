@@ -310,14 +310,19 @@ body,
 .header-actions {
   display: flex;
   align-items: center;
-  justify-content: center;
   width: 100%;
   gap: 0.75rem;
-  flex-wrap: wrap;
+  overflow-x: auto;
+  white-space: nowrap;
+  padding-bottom: 0.5rem; /* Scrollbar breathing room */
+  scrollbar-width: none; /* Firefox */
+}
+.header-actions::-webkit-scrollbar {
+  display: none; /* Safari and Chrome */
 }
 
 .header-actions .btn {
-  flex: 1 1 auto;
+  flex: 0 0 auto; /* Prevent squishing so they scroll smoothly */
   min-width: 48px;
   justify-content: center;
   padding: 0.75rem;
@@ -387,5 +392,25 @@ body,
 @media (max-width: 400px) {
   .header-actions .btn {
     padding: 0.5rem;
+  }
+}
+
+/* Melting Clock Responsive */
+.melting-clock-canvas {
+  position: fixed;
+  right: 0;
+  top: 0;
+  width: 100%;
+  max-width: 450px;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 10;
+  transition: transform 0.3s ease;
+}
+
+@media (max-width: 768px) {
+  .melting-clock-canvas {
+    transform: scale(0.5);
+    transform-origin: top right;
   }
 }

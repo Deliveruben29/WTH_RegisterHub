@@ -13,7 +13,7 @@ export const AuthProvider = ({ children }) => {
         try {
             const { data, error } = await supabase
                 .from('profiles')
-                .select('name, weekly_hours')
+                .select('name, weekly_hours, language')
                 .eq('id', user.id)
                 .single();
 
@@ -63,7 +63,8 @@ export const AuthProvider = ({ children }) => {
                             setUser({
                                 ...data.session.user,
                                 name: profile?.name || data.session.user.email,
-                                weeklyHours: profile?.weekly_hours || 40
+                                weeklyHours: profile?.weekly_hours || 40,
+                                language: profile?.language || 'es'
                             });
                         }
                     } catch (profileErr) {
@@ -96,7 +97,8 @@ export const AuthProvider = ({ children }) => {
                     setUser({
                         ...session.user,
                         name: profile?.name || session.user.email,
-                        weeklyHours: profile?.weekly_hours || 40
+                        weeklyHours: profile?.weekly_hours || 40,
+                        language: profile?.language || 'es'
                     });
                     setLoading(false); // Valid info received, open gates
                 }
@@ -205,6 +207,8 @@ export const AuthProvider = ({ children }) => {
         await supabase.auth.signOut();
         console.log('✅ [3/3] SignOut successful, clearing user state');
         setUser(null);
+        localStorage.clear();
+        window.location.href = '/';
     };
 
     const resetPassword = async (email) => {
@@ -236,6 +240,19 @@ export const AuthProvider = ({ children }) => {
         return { success: !error, error };
     };
 
+    const updateLanguage = async (languageCode) => {
+        if (!supabase || !user) return { success: false };
+
+        const { error } = await supabase
+            .from('profiles')
+            .update({ language: languageCode })
+            .eq('id', user.id);
+
+        if (!error) {
+            setUser({ ...user, language: languageCode });
+        }
+        return { success: !error };
+    };
 
     if (configError) {
         return (
@@ -272,7 +289,7 @@ export const AuthProvider = ({ children }) => {
     }
 
     return (
-        <AuthContext.Provider value={{ user, login, register, logout, resetPassword, updateWeeklyHours, loading }}>
+        <AuthContext.Provider value={{ user, login, register, logout, resetPassword, updateWeeklyHours, updateLanguage, loading }}>
             {children}
         </AuthContext.Provider>
     );

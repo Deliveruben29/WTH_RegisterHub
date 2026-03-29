@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { storage } from '../utils/storage';
 import { timeUtils } from '../utils/time';
 import { pdfGenerator } from '../utils/pdfGenerator';
@@ -20,6 +21,7 @@ const THEME_COLORS = [
 
 export default function Dashboard() {
     const { user, logout, updateWeeklyHours } = useAuth();
+    const { language, setLanguage, t } = useLanguage();
     const [isScanning, setIsScanning] = useState(false);
     const [showQRModal, setShowQRModal] = useState(false);
     const [showSettingsModal, setShowSettingsModal] = useState(false);
@@ -32,7 +34,7 @@ export default function Dashboard() {
     const [weeklyHoursInput, setWeeklyHoursInput] = useState(user?.weeklyHours || 40);
 
     // Stable timestamp for QR to avoid re-render flicker/warning
-    const [qrTimestamp, setQrTimestamp] = useState(Date.now());
+    const [qrTimestamp, setQrTimestamp] = useState(() => Date.now());
 
     // Refresh QR code every minute so it's fresh but stable during renders
     useEffect(() => {
@@ -202,14 +204,17 @@ export default function Dashboard() {
 
             <header className="dashboard-header animate-fade-in">
                 <div className="header-content">
-                    <h1 className="header-title">Hi, {user?.name.split(' ')[0]}</h1>
-                    <p className="header-subtitle">{new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}</p>
+                    <h1 className="header-title">{t('hello')}, {user?.name.split(' ')[0]}</h1>
+                    <p className="header-subtitle">{new Date().toLocaleDateString(language === 'en' ? 'en-US' : language === 'de' ? 'de-DE' : 'es-ES', { weekday: 'short', month: 'short', day: 'numeric' })}</p>
                 </div>
 
                 <div className="header-actions">
+                    <button onClick={() => setLanguage(language === 'es' ? 'en' : language === 'en' ? 'de' : 'es')} className="btn btn-secondary" title="Switch Language" style={{ fontWeight: 'bold' }}>
+                        {language.toUpperCase()}
+                    </button>
                     <button onClick={() => setShowQRModal(true)} className="btn btn-secondary" title="Show My QR Code" style={{ flexGrow: 1, justifyContent: 'center' }}>
                         <QrCode size={18} />
-                        <span className="hidden-mobile" style={{ marginLeft: '0.5rem' }}>My Code</span>
+                        <span className="hidden-mobile" style={{ marginLeft: '0.5rem' }}>{t('scanQR') || "My Code"}</span>
                     </button>
                     <button onClick={() => setShowReportModal(true)} className="btn btn-secondary" title="Download Reports">
                         <FileText size={18} />
@@ -217,7 +222,7 @@ export default function Dashboard() {
                     <button onClick={() => setShowSettingsModal(true)} className="btn btn-secondary" title="Customize App">
                         <Settings size={18} />
                     </button>
-                    <button onClick={logout} className="btn btn-secondary" title="Logout">
+                    <button onClick={logout} className="btn btn-secondary" title="Logout" style={{ flexShrink: 0 }}>
                         <LogOut size={18} />
                     </button>
                 </div>
@@ -232,7 +237,7 @@ export default function Dashboard() {
             }}>
                 <div style={{ marginBottom: '1rem' }}>
                     <span className={`status-badge ${isWorking ? 'working' : 'not-working'}`}>
-                        {isWorking ? 'CURRENTLY WORKING' : 'NOT WORKING'}
+                        {isWorking ? t('currentlyWorking') : t('notWorking')}
                     </span>
                 </div>
 
@@ -288,7 +293,7 @@ export default function Dashboard() {
                                 style={{ width: '100%' }}
                             >
                                 <Scan size={20} />
-                                Start Camera Scan
+                                {t('startScan')}
                             </button>
                         </>
                     )}
@@ -300,7 +305,7 @@ export default function Dashboard() {
                 <div className="card animate-fade-in" style={{ animationDelay: '0.1s' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.5rem', color: 'var(--text-muted)' }}>
                         <Clock size={18} />
-                        <span style={{ fontSize: '0.875rem', fontWeight: '500' }}>Weekly Hours</span>
+                        <span style={{ fontSize: '0.875rem', fontWeight: '500' }}>{t('weeklyHours')}</span>
                     </div>
                     <div style={{ fontSize: '1.5rem', fontWeight: 'bold' }}>
                         {timeUtils.formatDuration(weeklyMinutes)}
@@ -314,13 +319,13 @@ export default function Dashboard() {
                 <div className="card animate-fade-in" style={{ animationDelay: '0.2s' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.5rem', color: 'var(--text-muted)' }}>
                         <AlertCircle size={18} />
-                        <span style={{ fontSize: '0.875rem', fontWeight: '500' }}>Overtime</span>
+                        <span style={{ fontSize: '0.875rem', fontWeight: '500' }}>{t('overtime')}</span>
                     </div>
                     <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: overtimeMinutes > 0 ? 'var(--warning)' : 'var(--text-main)' }}>
                         {timeUtils.formatDuration(overtimeMinutes)}
                     </div>
                     <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
-                        Unpaid overtime this week
+                        {t('unpaidOvertime')}
                     </p>
                 </div>
             </div>
@@ -329,7 +334,7 @@ export default function Dashboard() {
             <div className="card animate-fade-in" style={{ animationDelay: '0.3s' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1rem' }}>
                     <Calendar size={18} />
-                    <h3 style={{ margin: 0, fontSize: '1.1rem' }}>Recent Activity</h3>
+                    <h3 style={{ margin: 0, fontSize: '1.1rem' }}>{t('recentActivity')}</h3>
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
